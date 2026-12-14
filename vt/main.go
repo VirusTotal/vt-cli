@@ -31,9 +31,8 @@ func initConfig() {
 		os.Exit(1)
 	}
 
-	// Search config in home directory and current directory
+	// Search config in home directory.
 	viper.AddConfigPath(homeDir)
-	viper.AddConfigPath(".")
 	// Config file must be named .vt + format extension (.toml, .json, etc)
 	viper.SetConfigName(".vt")
 
