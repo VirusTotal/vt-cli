@@ -43,7 +43,12 @@ func NewVTCommand() *cobra.Command {
 			}
 			proxy := viper.GetString("proxy")
 			if proxy != "" {
+				// The API is reached over HTTPS, and Go's transport picks the proxy for an
+				// HTTPS request from HTTPS_PROXY or https_proxy; it does not fall back to
+				// http_proxy. Both are set so an HTTP request still goes through the same
+				// proxy.
 				os.Setenv("http_proxy", proxy)
+				os.Setenv("https_proxy", proxy)
 			}
 			if viper.GetBool("verbose") {
 				if configFile := viper.ConfigFileUsed(); configFile != "" {
