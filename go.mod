@@ -1,6 +1,6 @@
 module github.com/VirusTotal/vt-cli
 
-go 1.22.0
+go 1.26
 
 require (
 	github.com/VirusTotal/vt-go v1.1.0

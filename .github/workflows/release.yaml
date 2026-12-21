@@ -3,6 +3,9 @@ on:
   push:
     tags:
       - "*.*.*"
+
+permissions: {}
+
 jobs:
   create_release:
     name: Create release
@@ -10,24 +13,35 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
+          go-version: '1.27'
+          check-latest: true
           cache: false
       - id: get_version
-        run: echo ::set-output name=VERSION::$(echo $GITHUB_REF | cut -d / -f 3)
+        run: echo "VERSION=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+      - name: Test
+        run: go test ./...
       - name: Install dependencies
         run: |
           go install github.com/mitchellh/gox@latest
           go install github.com/tcnksm/ghr@latest
       - name: Add GOPATH to search path
-        run: echo `go env GOPATH`/bin >> $GITHUB_PATH
+        run: echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Build
         run: make all
         env:
           VERSION: ${{ steps.get_version.outputs.VERSION }}
+      - name: Verify Go build metadata
+        run: |
+          go version -m build/linux/amd64/vt
+          if go version -m build/linux/amd64/vt | grep -Eq 'tlsmlkem=0|tlssecpmlkem=0'; then
+            echo "ERROR: release binary built with PQC TLS disabled in DefaultGODEBUG" >&2
+            exit 1
+          fi
       - name: Create release
         run: ./new_release.sh
         env:
