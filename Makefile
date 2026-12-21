@@ -28,7 +28,7 @@ all: bins
 	@if command -v lipo >/dev/null 2>&1; then \
 		lipo -create -output build/darwin/universal/vt build/darwin/amd64/vt build/darwin/arm64/vt; \
 	else \
-		go run github.com/randall77/makefat@latest build/darwin/universal/vt build/darwin/amd64/vt build/darwin/arm64/vt; \
+		go run github.com/randall77/makefat@v0.0.0-20261123224909-984af5037a54 build/darwin/universal/vt build/darwin/amd64/vt build/darwin/arm64/vt; \
 	fi
 
 # Cleans our project: deletes binaries

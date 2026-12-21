@@ -36,7 +36,7 @@ $ cd vt-cli
 $ make install
 ```
 
-NOTE: Go 1.24 or higher (Go 1.26+ is required by `go.mod`) is required so default TLS 1.3 handshakes negotiate hybrid post-quantum key exchange (`X25519MLKEM768`, plus `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` on Go 1.26+). Pre-compiled release binaries are built with a PQC-enabled Go toolchain.
+NOTE: Go 1.26 or higher is required so default TLS 1.3 handshakes negotiate hybrid post-quantum key exchange (`X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`). Pre-compiled release binaries are built with Go 1.27 (macOS binaries require macOS 13 or later). If you encounter an incompatible TLS middlebox, you can temporarily fall back to classical key exchange by setting `GODEBUG=tlsmlkem=0`.
 
 NOTE: in order to use the `vt` binary, make sure the `GOBIN` is part of your `PATH` env variable:
 

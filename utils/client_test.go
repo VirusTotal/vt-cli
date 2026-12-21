@@ -22,20 +22,41 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/VirusTotal/vt-cli/utils"
+	vt "github.com/VirusTotal/vt-go"
+	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-func TestDefaultTransportNegotiatesPQCTLS(t *testing.T) {
+// TestNewAPIClientNegotiatesPQCTLS verifies that vt-cli's API client (which
+// wraps vt.NewClient and uses http.DefaultTransport) and the module's
+// DefaultGODEBUG settings negotiate hybrid post-quantum TLS key exchange by
+// default.
+func TestNewAPIClientNegotiatesPQCTLS(t *testing.T) {
 	defaultTransport, ok := http.DefaultTransport.(*http.Transport)
 	require.True(t, ok, "http.DefaultTransport must be *http.Transport")
-	assert.Nil(t, defaultTransport.TLSClientConfig, "http.DefaultTransport should not override TLS defaults")
+	if cfg := defaultTransport.TLSClientConfig; cfg != nil {
+		assert.Empty(t, cfg.CurvePreferences, "http.DefaultTransport should not pin TLS curves")
+		assert.Zero(t, cfg.MinVersion, "http.DefaultTransport should not override TLS MinVersion")
+		assert.Zero(t, cfg.MaxVersion, "http.DefaultTransport should not override TLS MaxVersion")
+	}
 
 	var mu sync.Mutex
 	var offeredCurves []tls.CurveID
+	var negotiatedVersion uint16
+	var negotiatedCurve tls.CurveID
 
 	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.TLS != nil {
+			mu.Lock()
+			negotiatedVersion = r.TLS.Version
+			negotiatedCurve = r.TLS.CurveID
+			mu.Unlock()
+		}
+		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"data":{}}`))
 	}))
 	srv.TLS = &tls.Config{
 		MinVersion:       tls.VersionTLS13,
@@ -54,20 +75,37 @@ func TestDefaultTransportNegotiatesPQCTLS(t *testing.T) {
 	roots.AddCert(srv.Certificate())
 
 	transport := defaultTransport.Clone()
-	transport.TLSClientConfig = &tls.Config{RootCAs: roots}
+	if transport.TLSClientConfig == nil {
+		transport.TLSClientConfig = &tls.Config{RootCAs: roots}
+	} else {
+		transport.TLSClientConfig = transport.TLSClientConfig.Clone()
+		transport.TLSClientConfig.RootCAs = roots
+	}
 	defer transport.CloseIdleConnections()
 
-	client := &http.Client{Transport: transport}
-	resp, err := client.Get(srv.URL)
-	require.NoError(t, err, "TLS handshake with X25519MLKEM768-only server must succeed")
-	defer resp.Body.Close()
+	origTransport := http.DefaultTransport
+	origURL := vt.URL("")
+	origAPIKey := viper.GetString("apikey")
 
-	require.NotNil(t, resp.TLS)
-	assert.Equal(t, uint16(tls.VersionTLS13), resp.TLS.Version)
-	assert.Equal(t, tls.X25519MLKEM768, resp.TLS.CurveID)
+	http.DefaultTransport = transport
+	vt.SetHost(srv.URL)
+	viper.Set("apikey", "test-key")
+	t.Cleanup(func() {
+		http.DefaultTransport = origTransport
+		vt.SetHost(origURL.Scheme + "://" + origURL.Host)
+		viper.Set("apikey", origAPIKey)
+	})
+
+	cli, err := utils.NewAPIClient("vt-cli-test")
+	require.NoError(t, err)
+
+	_, err = cli.Get(vt.URL("metadata"))
+	require.NoError(t, err, "TLS handshake with X25519MLKEM768-only server must succeed")
 
 	mu.Lock()
 	defer mu.Unlock()
+	assert.Equal(t, uint16(tls.VersionTLS13), negotiatedVersion)
+	assert.Equal(t, tls.X25519MLKEM768, negotiatedCurve)
 	assert.True(t, slices.Contains(offeredCurves, tls.X25519MLKEM768), "ClientHello must offer X25519MLKEM768")
 	assert.True(t, slices.Contains(offeredCurves, tls.SecP256r1MLKEM768), "ClientHello must offer SecP256r1MLKEM768")
 	assert.True(t, slices.Contains(offeredCurves, tls.SecP384r1MLKEM1024), "ClientHello must offer SecP384r1MLKEM1024")

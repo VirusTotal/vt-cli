@@ -22,13 +22,20 @@ jobs:
           check-latest: true
           cache: false
       - id: get_version
-        run: echo "VERSION=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-      - name: Test
-        run: go test ./...
+        run: |
+          if ! [[ "${GITHUB_REF_NAME}" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]]; then
+            echo "ERROR: unexpected release tag format: ${GITHUB_REF_NAME}" >&2
+            exit 1
+          fi
+          printf 'VERSION=%s\n' "${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+      - name: Vet and test
+        run: |
+          go vet ./...
+          go test -race ./...
       - name: Install dependencies
         run: |
-          go install github.com/mitchellh/gox@latest
-          go install github.com/tcnksm/ghr@latest
+          go install github.com/mitchellh/gox@v1.0.1
+          go install github.com/tcnksm/ghr@v0.18.6
       - name: Add GOPATH to search path
         run: echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Build
@@ -37,11 +44,23 @@ jobs:
           VERSION: ${{ steps.get_version.outputs.VERSION }}
       - name: Verify Go build metadata
         run: |
-          go version -m build/linux/amd64/vt
-          if go version -m build/linux/amd64/vt | grep -Eq 'tlsmlkem=0|tlssecpmlkem=0'; then
-            echo "ERROR: release binary built with PQC TLS disabled in DefaultGODEBUG" >&2
-            exit 1
-          fi
+          set -euo pipefail
+          for bin in \
+            build/linux/amd64/vt build/linux/386/vt \
+            build/windows/amd64/vt.exe build/windows/386/vt.exe \
+            build/darwin/amd64/vt build/darwin/arm64/vt build/darwin/universal/vt \
+            build/freebsd/amd64/vt build/freebsd/386/vt; do
+            meta="$(go version -m "$bin")"
+            echo "$meta" | head -n 5
+            if ! echo "$meta" | head -n 1 | grep -Eq ': go1\.(2[6-9]|[3-9][0-9])(\.[0-9]+)?$'; then
+              echo "ERROR: $bin was not built with Go 1.26+" >&2
+              exit 1
+            fi
+            if echo "$meta" | grep -Eq 'tlsmlkem=0|tlssecpmlkem=0'; then
+              echo "ERROR: $bin built with PQC TLS disabled in DefaultGODEBUG" >&2
+              exit 1
+            fi
+          done
       - name: Create release
         run: ./new_release.sh
         env:

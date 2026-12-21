@@ -20,6 +20,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"testing"
 
@@ -40,12 +41,15 @@ func TestFileDownloaderNegotiatesPQCTLS(t *testing.T) {
 	assert.Nil(t, transport.TLSClientConfig, "grab client should not override TLS defaults")
 
 	var mu sync.Mutex
+	var offeredCurves []tls.CurveID
+	var negotiatedVersion uint16
 	var negotiatedCurve tls.CurveID
 
 	const payload = "pqc-download-ok"
 	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.TLS != nil {
 			mu.Lock()
+			negotiatedVersion = r.TLS.Version
 			negotiatedCurve = r.TLS.CurveID
 			mu.Unlock()
 		}
@@ -54,6 +58,12 @@ func TestFileDownloaderNegotiatesPQCTLS(t *testing.T) {
 	srv.TLS = &tls.Config{
 		MinVersion:       tls.VersionTLS13,
 		CurvePreferences: []tls.CurveID{tls.X25519MLKEM768},
+		GetConfigForClient: func(hello *tls.ClientHelloInfo) (*tls.Config, error) {
+			mu.Lock()
+			offeredCurves = append([]tls.CurveID(nil), hello.SupportedCurves...)
+			mu.Unlock()
+			return nil, nil
+		},
 	}
 	srv.StartTLS()
 	defer srv.Close()
@@ -73,5 +83,9 @@ func TestFileDownloaderNegotiatesPQCTLS(t *testing.T) {
 
 	mu.Lock()
 	defer mu.Unlock()
+	assert.Equal(t, uint16(tls.VersionTLS13), negotiatedVersion)
 	assert.Equal(t, tls.X25519MLKEM768, negotiatedCurve)
+	assert.True(t, slices.Contains(offeredCurves, tls.X25519MLKEM768), "ClientHello must offer X25519MLKEM768")
+	assert.True(t, slices.Contains(offeredCurves, tls.SecP256r1MLKEM768), "ClientHello must offer SecP256r1MLKEM768")
+	assert.True(t, slices.Contains(offeredCurves, tls.SecP384r1MLKEM1024), "ClientHello must offer SecP384r1MLKEM1024")
 }

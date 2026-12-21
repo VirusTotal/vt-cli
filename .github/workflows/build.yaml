@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 jobs:
   build:
     name: Build (Go ${{ matrix.go-version }})
@@ -26,7 +30,9 @@ jobs:
         with:
           go-version: ${{ matrix.go-version }}
           cache: false
+      - name: Vet
+        run: go vet ./...
       - name: Test
-        run: go test ./...
+        run: go test -race ./...
       - name: Build
         run: make build
