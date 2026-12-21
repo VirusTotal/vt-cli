@@ -85,7 +85,7 @@ func TestNewAPIClientNegotiatesPQCTLS(t *testing.T) {
 
 	origTransport := http.DefaultTransport
 	origURL := vt.URL("")
-	origAPIKey := viper.GetString("apikey")
+	origAPIKey := viper.Get("apikey")
 
 	http.DefaultTransport = transport
 	vt.SetHost(srv.URL)
