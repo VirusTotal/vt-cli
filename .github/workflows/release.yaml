@@ -3,6 +3,9 @@ on:
   push:
     tags:
       - "*.*.*"
+
+permissions: {}
+
 jobs:
   create_release:
     name: Create release
@@ -10,24 +13,55 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
+          go-version: '1.27'
+          check-latest: true
           cache: false
       - id: get_version
-        run: echo ::set-output name=VERSION::$(echo $GITHUB_REF | cut -d / -f 3)
+        run: |
+          if ! [[ "${GITHUB_REF_NAME}" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+            echo "ERROR: unexpected release tag format: ${GITHUB_REF_NAME}" >&2
+            exit 1
+          fi
+          printf 'VERSION=%s\n' "${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+      - name: Vet and test
+        run: |
+          go vet ./...
+          go test -race ./...
       - name: Install dependencies
         run: |
-          go install github.com/mitchellh/gox@latest
-          go install github.com/tcnksm/ghr@latest
+          go install github.com/mitchellh/gox@v1.0.1
+          go install github.com/tcnksm/ghr@v0.18.6
       - name: Add GOPATH to search path
-        run: echo `go env GOPATH`/bin >> $GITHUB_PATH
+        run: echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Build
         run: make all
         env:
           VERSION: ${{ steps.get_version.outputs.VERSION }}
+      - name: Verify Go build metadata
+        run: |
+          set -euo pipefail
+          for bin in \
+            build/linux/amd64/vt build/linux/386/vt \
+            build/windows/amd64/vt.exe build/windows/386/vt.exe \
+            build/darwin/amd64/vt build/darwin/arm64/vt build/darwin/universal/vt \
+            build/freebsd/amd64/vt build/freebsd/386/vt; do
+            meta="$(go version -m "$bin")"
+            sed -n '1,5p' <<< "$meta"
+            first_line="${meta%%$'\n'*}"
+            if ! [[ "$first_line" =~ :\ go1\.(2[6-9]|[3-9][0-9])(\.[0-9]+)?($|[[:space:]]) ]]; then
+              echo "ERROR: $bin was not built with Go 1.26+" >&2
+              exit 1
+            fi
+            if grep -Eq 'tlsmlkem=0|tlssecpmlkem=0' <<< "$meta"; then
+              echo "ERROR: $bin built with PQC TLS disabled in DefaultGODEBUG" >&2
+              exit 1
+            fi
+          done
       - name: Create release
         run: ./new_release.sh
         env:

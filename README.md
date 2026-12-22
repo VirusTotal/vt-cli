@@ -28,13 +28,15 @@ The pre-compiled binaries can be found on [the releases page](https://github.com
 
 #### Manual building
 
-To compile the program you'll need [Go 1.14.x or higher installed in your system](https://go.dev/doc/install) and type the following commands:
+To compile the program you'll need [Go 1.26 or higher installed in your system](https://go.dev/doc/install) and type the following commands:
 
 ```sh
 $ git clone https://github.com/VirusTotal/vt-cli
 $ cd vt-cli
 $ make install
 ```
+
+NOTE: Go 1.26 or higher is required so default TLS 1.3 handshakes negotiate hybrid post-quantum key exchange (`X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`). Pre-compiled release binaries are built with Go 1.27 (macOS binaries require macOS 13 or later). If you encounter an incompatible TLS middlebox, you can temporarily fall back to classical key exchange by setting `GODEBUG=tlsmlkem=0`.
 
 NOTE: in order to use the `vt` binary, make sure the `GOBIN` is part of your `PATH` env variable:
 

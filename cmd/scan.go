@@ -54,7 +54,7 @@ func waitForAnalysisResults(cli *utils.APIClient, analysisId string, ds *utils.D
 		case <-ticker.C:
 			ds.Progress = fmt.Sprintf("Waiting for analysis completion...%s", strings.Repeat(".", i))
 			i++
-			if obj, err := cli.GetObject(vt.URL(fmt.Sprintf("analyses/%s", analysisId))); err != nil {
+			if obj, err := cli.GetObject(vt.URL("analyses/%s", analysisId)); err != nil {
 				// If the API returned an error 503 (transient error) retry; otherwise just return
 				// the error to the user.
 				if e, ok := err.(*vt.Error); !ok || e.Code != "TransientError" {
@@ -65,7 +65,7 @@ func waitForAnalysisResults(cli *utils.APIClient, analysisId string, ds *utils.D
 				ds.Progress = ""
 				// Request the full object report and return it instead of just
 				// the analysis results.
-				return cli.GetObject(vt.URL(fmt.Sprintf("analyses/%s/item", analysisId)))
+				return cli.GetObject(vt.URL("analyses/%s/item", analysisId))
 			}
 		}
 	}
