@@ -11,7 +11,7 @@ scanning. It returns the file paths followed by their corresponding analysis IDs
 You can use the "vt analysis" command for retrieving information about the
 analyses.
 
-If the command receives a single hypen (-) the file paths are read from the standard
+If the command receives a single hyphen (-) the file paths are read from the standard
 input, one per line.
 
 The command can also receive a directory to scan all files contained on it.

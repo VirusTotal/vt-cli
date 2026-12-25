@@ -139,7 +139,7 @@ You can use the "vt analysis" command for retrieving information about the
 analyses or you can use the --wait flag to see the results when the
 analysis is completed.
 
-If the command receives a single hypen (-) the file paths are read from the standard
+If the command receives a single hyphen (-) the file paths are read from the standard
 input, one per line.
 
 The command can also receive a directory to scan all files contained on it.`
@@ -240,7 +240,7 @@ by their corresponding analysis IDs. You can use the "vt analysis" command for
 retrieving information about the analyses or you can use the --wait
 flag to see the results when the analysis is completed.
 
-If the command receives a single hypen (-) the URLs are read from the standard
+If the command receives a single hyphen (-) the URLs are read from the standard
 input, one per line.`
 
 var scanURLCmdExample = `  vt scan url http://foo.com

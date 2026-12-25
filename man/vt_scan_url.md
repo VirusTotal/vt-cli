@@ -10,7 +10,7 @@ This command receives one or more URLs and scan them. It returns the URLs follow
 by their corresponding analysis IDs. You can use the "vt analysis" command for
 retrieving information about the analyses.
 
-If the command receives a single hypen (-) the URLs are read from the standard
+If the command receives a single hyphen (-) the URLs are read from the standard
 input, one per line.
 
 ```

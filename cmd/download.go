@@ -189,7 +189,7 @@ This command receives one or more file hashes (SHA-256, SHA-1 or MD5) and
 downloads the files from VirusTotal. For using this command you need an API
 key with access to VirusTotal Intelligence.
 
-If the command receives a single hypen (-) the hashes are read from the standard
+If the command receives a single hyphen (-) the hashes are read from the standard
 input, one per line.`
 
 var downladCmdExample = `  vt download 8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85

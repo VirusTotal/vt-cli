@@ -9,7 +9,7 @@ Remove items from a collection.
 This command receives a collection ID and one of more IoCs
 (sha256 hashes, URLs, domains, IP addresses) and removes them from the collection.
 
-If the command receives a single hypen (-) the IoCs will be read from the
+If the command receives a single hyphen (-) the IoCs will be read from the
 standard input.
 
 ```

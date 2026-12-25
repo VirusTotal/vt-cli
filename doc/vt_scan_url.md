@@ -11,7 +11,7 @@ by their corresponding analysis IDs. You can use the "vt analysis" command for
 retrieving information about the analyses or you can use the --wait
 flag to see the results when the analysis is completed.
 
-If the command receives a single hypen (-) the URLs are read from the standard
+If the command receives a single hyphen (-) the URLs are read from the standard
 input, one per line.
 
 ```

@@ -123,7 +123,7 @@ func (m *MappedStringReader) ReadString() (s string, err error) {
 }
 
 // StringReaderFromCmdArgs returns a string reader for reading the arguments
-// passed in the command line. If the arguments consists in single hypen "-",
+// passed in the command line. If the arguments consist of a single hyphen "-",
 // they are read from stdin.
 func StringReaderFromCmdArgs(args []string) StringReader {
 	if len(args) == 1 && args[0] == "-" {

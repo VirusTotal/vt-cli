@@ -10,7 +10,7 @@ This command receives one or more collection IDs and returns information about
 them. The information for each collection is returned in the same order as the
 collections are passed to the command.
 
-If the command receives a single hypen (-) the collection will be read from
+If the command receives a single hyphen (-) the collection will be read from
 the standard input, one per line.
 
 ```
