@@ -10,7 +10,7 @@ This command receives one or more file hashes (SHA-256, SHA-1 or MD5) and
 downloads the files from VirusTotal. For using this command you need an API
 key with access to VirusTotal Intelligence.
 
-If the command receives a single hypen (-) the hashes are read from the standard
+If the command receives a single hyphen (-) the hashes are read from the standard
 input, one per line.
 
 ```

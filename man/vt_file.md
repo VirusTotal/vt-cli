@@ -10,7 +10,7 @@ This command receives one or more hashes (SHA-256, SHA-1 or MD5) and returns
 information about the corresponding files. The information for each file appears
 in the same order as the hashes are passed to the command.
 
-If the command receives a single hypen (-) the hashes are read from the standard
+If the command receives a single hyphen (-) the hashes are read from the standard
 input, one per line.
 
 

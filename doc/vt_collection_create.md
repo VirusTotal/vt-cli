@@ -9,7 +9,7 @@ Creates a collection from a list of IOCs.
 This command receives one of more IoCs (sha256 hashes, URLs, domains, IP addresses)
 and creates a collection from them.
 
-If the command receives a single hypen (-) the IoCs will be read from the
+If the command receives a single hyphen (-) the IoCs will be read from the
 standard input.
 
 ```

@@ -56,7 +56,7 @@ func init() {
 
 func getRelatedObjects(collection, objectID, relationship string, limit int) ([]map[string]interface{}, error) {
 	if collection == "urls" {
-		// If collections is "urls" the objectID is the URL itself and
+		// If collection is "urls" the objectID is the URL itself and
 		// it needs to be encoded in base64.
 		objectID = base64.RawURLEncoding.EncodeToString([]byte(objectID))
 	}
@@ -91,7 +91,7 @@ func NewRelationshipCmd(collection, relationship, use, description string, priva
 		RunE: func(cmd *cobra.Command, args []string) error {
 			objectID := args[0]
 			if collection == "urls" {
-				// If collections is "urls" let's encode the objectID is the
+				// If collection is "urls" the objectID is the
 				// URL itself and it needs to be encoded in base64.
 				objectID = base64.RawURLEncoding.EncodeToString([]byte(objectID))
 			}

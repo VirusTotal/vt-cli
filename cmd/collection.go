@@ -26,7 +26,7 @@ This command receives one or more collection IDs and returns information about
 them. The information for each collection is returned in the same order as the
 collections are passed to the command.
 
-If the command receives a single hypen (-) the collection will be read from
+If the command receives a single hyphen (-) the collection will be read from
 the standard input, one per line.`
 
 var collectionCmdExample = `  vt collection malpedia_win_emotet
@@ -73,7 +73,7 @@ var createCollectionCmdHelp = `Creates a collection from a list of IOCs.
 This command receives one of more IoCs (sha256 hashes, URLs, domains, IP addresses)
 and creates a collection from them.
 
-If the command receives a single hypen (-) the IoCs will be read from the
+If the command receives a single hyphen (-) the IoCs will be read from the
 standard input.`
 
 var createCollectionExample = `  vt collection create -n [collection_name] -d [collection_description] www.example.com
@@ -163,7 +163,7 @@ var updateCollectionCmdHelp = `Adds new items to a collection.
 This command receives a collection ID and one of more IoCs
 (sha256 hashes, URLs, domains, IP addresses) and adds them to the collection.
 
-If the command receives a single hypen (-) the IoCs will be read from the
+If the command receives a single hyphen (-) the IoCs will be read from the
 standard input.`
 
 var updateCollectionExample = `  vt collection update [collection id] www.example.com
@@ -215,7 +215,7 @@ var removeCollectionItemsCmdHelp = `Remove items from a collection.
 This command receives a collection ID and one of more IoCs
 (sha256 hashes, URLs, domains, IP addresses) and removes them from the collection.
 
-If the command receives a single hypen (-) the IoCs will be read from the
+If the command receives a single hyphen (-) the IoCs will be read from the
 standard input.`
 
 var removeCollectionItemsExample = `  vt collection remove [collection id] www.example.com

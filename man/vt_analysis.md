@@ -10,7 +10,7 @@ This command receives one or more analysis identifiers and returns information
 about the analysis. The data is returned in the same order as the identifiers
 appear in the command line.
 
-If the command receives a single hypen (-) the analysis identifiers are read 
+If the command receives a single hyphen (-) the analysis identifiers are read 
 from the standard input, one per line.
 
 

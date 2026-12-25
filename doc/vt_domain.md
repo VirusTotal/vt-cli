@@ -10,7 +10,7 @@ This command receives one or more Internet domains and returns information about
 them. The data is returned in the same order as the domains appear in the
 command line.
 
-If the command receives a single hypen (-) the domains are read from the standard
+If the command receives a single hyphen (-) the domains are read from the standard
 input, one per line.
 
 

@@ -32,7 +32,7 @@ import (
 var monitorPartnerItemsCmdExample = `  vt monitorpartner list
   vt monitorpartner list --filter "engine:<EngineName>" --include sha256,first_detection_date`
 
-// NewMonitorPartnerHashesListCmd returns a list or monitor_partner according to a filter.
+// NewMonitorPartnerHashesListCmd returns a list of monitor_partner according to a filter.
 func NewMonitorPartnerHashesListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "list",
@@ -56,7 +56,7 @@ func NewMonitorPartnerHashesListCmd() *cobra.Command {
 }
 
 // Monitor Partner downloader, it implements the Doer interface. Retrieves the item
-// path to know the destination filename and downloads and save each individual
+// path to know the destination filename and downloads and saves each individual
 // file using fileDownloader.DownloadFile
 type monitorPartnerDownloader struct {
 	fileDownloader

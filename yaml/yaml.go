@@ -43,8 +43,8 @@ type Encoder struct {
 	commentPrinter func(w io.Writer, format string, a ...interface{})
 
 	// List of globs that define the keys whose values should be encoded as a
-	// date. Every key that matches any of the globs are considered a key if
-	// they are a number.
+	// date. Every key that matches any of the globs is considered a date if
+	// its value is a number.
 	dateKeys []glob.Glob
 
 	Colors     *Colors
@@ -61,7 +61,7 @@ func EncoderColors(c *Colors) EncoderOption {
 
 // EncoderDateKeys sets a list of globs that define the keys whose values
 // should be encoded as a date. Every key that matches any of the globs and
-// have a numeric value are encoded as a date, which means that a comment is
+// has a numeric value is encoded as a date, which means that a comment is
 // added with the human-friendly date.
 func EncoderDateKeys(g []glob.Glob) EncoderOption {
 	return func(e *Encoder) { e.dateKeys = g }
@@ -242,10 +242,10 @@ func (enc *Encoder) encodeValue(v reflect.Value, indent int, prefix string) (err
 		t := v.Type()
 		switch {
 		case t.PkgPath() == "encoding/json" && t.Name() == "Number":
-			// This string is a actually a json.Number.
+			// This string is actually a json.Number.
 			_, err = enc.Colors.ValueColor.Fprintf(enc.w, "%s", s)
 		case strings.Contains(s, "\n"):
-			// If string contains new line characters lets encode it as a
+			// If string contains new line characters let's encode it as a
 			// literal block. Example:
 			// literal_block : |
 			//   Lorem ipsum dolor sit amet consectetur

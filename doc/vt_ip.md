@@ -10,7 +10,7 @@ This command receives one or more IP addresses and returns information about
 them. The information for each IP address is returned in the same order as the
 IP addresses are passed to the command.
 
-If the command receives a single hypen (-) the IP addresses will be read from
+If the command receives a single hyphen (-) the IP addresses will be read from
 the standard input, one per line.
 
 ```
